@@ -49,8 +49,14 @@ button{font-family:inherit;color:inherit}
 .hint{position:absolute;left:0;right:0;bottom:70px;text-align:center;color:var(--ink2);font-size:12px;pointer-events:none;letter-spacing:0}
 
 /* 추천 조합 줄(무대 왼쪽 위) */
-.presetbar{position:absolute;left:28px;right:28px;top:92px;z-index:3;pointer-events:none}
-.presetbar .presets{pointer-events:auto;margin:0;padding:0;max-width:max-content}
+.presetbar{position:absolute;left:28px;top:92px;z-index:6}
+.pbtn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:7px 14px;font:inherit;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;
+  background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 0 0 .5px rgba(0,0,0,.08),0 6px 20px rgba(0,0,0,.12)}
+.pbtn i{width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .2s;opacity:.7}
+.pbtn[aria-expanded="true"] i{transform:translateY(1px) rotate(-135deg)}
+.presetbar .presets{position:absolute;left:0;top:calc(100% + 8px);width:max-content;max-width:min(560px,calc(100vw - 40px));margin:0;padding:10px;flex-wrap:wrap;gap:6px;overflow:visible;
+  border-radius:18px;background:color-mix(in srgb,var(--surface) 96%,transparent);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);box-shadow:0 18px 50px rgba(0,0,0,.35),0 0 0 1px var(--line2)}
+.presetbar .presets[hidden]{display:none}
 .presetbar .presets .btn{background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);padding:6px 12px;font-size:12.5px}
 /* 부위 카드(무대 왼쪽에 떠 있음): 위는 부위 목록, 아래는 고른 부위의 색 */
 .dock{position:absolute;left:24px;top:92px;z-index:4;width:312px;max-height:calc(100% - 112px);display:flex;flex-direction:column;
@@ -144,7 +150,7 @@ button{font-family:inherit;color:inherit}
   .ovr{right:12px;top:12px}.ovl{bottom:14px;max-width:calc(100% - 24px);overflow-x:auto;scrollbar-width:none}
   .ov .btn{padding:7px 11px;font-size:12.5px}
   .hint{display:none}
-  .presetbar{left:16px;right:16px;top:62px}
+  .presetbar{left:12px;top:104px}.pbtn{padding:6px 12px;font-size:12.5px}.presetbar .presets{gap:5px;max-width:calc(100vw - 24px)}.presetbar .presets .btn{padding:5px 10px;font-size:12px}
   .dock{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:62%;border-radius:18px}
   .dtabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:6px 8px 8px}
   .dtab{padding:7px 10px 7px 8px;border-radius:12px;font-size:12.5px;gap:7px}.dtab b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.dtab:after{margin-left:auto}.dtab i{width:15px;height:15px}.dtab small{display:none}
@@ -156,7 +162,7 @@ button{font-family:inherit;color:inherit}
 }
 @media(max-width:420px){.ovr .btn span{display:none}}
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.162.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.162.0/examples/jsm/"}}</script>
 </head><body>
 <header class="top"><div class="brand">studio<b>GIDAL</b></div><nav class="seg" id="models" aria-label="키 종류"></nav></header>
 <main class="wrap">
@@ -164,7 +170,7 @@ button{font-family:inherit;color:inherit}
 <div class="eyebrow"><small>Leather Key Case</small><strong id="modelname"></strong></div>
 <div class="ov ovr"><button class="btn" id="flipbtn" aria-pressed="false" title="앞면·뒷면 바꾸기"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15"/><path d="M4 20v-5h5"/></svg><span>뒤집어 보기</span></button><button class="btn" id="resetbtn" title="처음 각도로"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>초기화</span></button></div>
 <div class="ov ovl" aria-label="보는 방향"><button class="btn" data-v="front">정면</button><button class="btn" data-v="angle" aria-pressed="true">비스듬히</button><button class="btn" data-v="side">옆면</button><button class="btn" data-v="side2">반대 옆면</button><button class="btn" id="spin" aria-pressed="false">회전</button></div>
-<div class="presetbar" hidden><div class="presets" id="presets" aria-label="추천 조합"></div></div>
+<div class="presetbar"><button class="pbtn" id="pbtn" aria-expanded="false" aria-controls="presets">추천 조합<i></i></button><div class="presets" id="presets" aria-label="추천 조합" hidden></div></div>
 <aside class="dock" id="dock" aria-label="부위 고르기"><div class="dtabs" id="dtabs" role="tablist"></div><div class="dbody" id="dbody"></div></aside>
 <div class="hint">부위를 고르면 아래에 색이 나와요 · 모델을 눌러도 돼요 · 드래그해서 돌리기</div></div></div>
 <div id="groups" hidden>
@@ -189,17 +195,10 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 
 // 색 목록은 '색상.json'에서 온다(맥의 '색상 관리 열기'로 고친다). [이름, 색, (금속만) 거칠기]
-const COLORS={"LEATHER": [["블랙", "#1c1c1f"], ["네이비", "#1f2944"], ["로얄 블루", "#2347a8"], ["퍼시픽 블루", "#2c6aa3"], ["블루비스타", "#3b7cc4"], ["라구나 세카 블루", "#2b86d6"], ["일렉트릭블루", "#1b8fe6"], ["시안블루", "#1fa6d8"], ["슬레이트 블루", "#4f6886"], ["터쿼이즈", "#034f66"], ["민트", "#8fd3c1"], ["그린", "#1f6a47"], ["더글라스(카키)", "#666640"], ["골드 브라운", "#8a5a2c"], ["레드", "#b31f2a"], ["오렌지", "#e52a00"], ["옐로우", "#efaa00"], ["레몬", "#f0e35a"], ["핑크", "#df7898"], ["핫핑크", "#de347c"], ["퍼플", "#5a2a98"], ["화이트", "#f1efe9"], ["아이보리", "#e8dfcb"], ["크림", "#eee1bf"], ["슬레이트 그레이", "#6f818d"], ["솔리드 그레이", "#7b7e83"], ["느와르", "#5a544f"]], "LINING": [["블랙", "#1c1c1f"], ["화이트", "#f1efe9"], ["레드", "#5e161c"], ["핑크", "#efb3c6"], ["핫핑크", "#de347c"], ["오렌지", "#e2661b"], ["베이지", "#d6c2a0"]], "THREAD": [["화이트", "#f2f0ea"], ["아이보리", "#e6dcc4"], ["블랙", "#1d1d1f"], ["골드", "#c9a14a"], ["실버", "#b8bcc1"], ["그레이", "#7f8489"], ["레드", "#c0262f"], ["오렌지", "#e8701f"], ["옐로우", "#efc52a"], ["핑크", "#f0a3bd"], ["라벤더", "#b48be0"], ["네이비", "#22305a"], ["블루", "#2f6fd0"], ["그린", "#2f7a4f"]], "EDGE": [["블랙", "#161616"], ["화이트", "#efede8"], ["네이비", "#1c2440"], ["브라운", "#4a2e1c"], ["레드", "#9e1d25"], ["그레이", "#6e7176"]], "METAL": [["니켈", "#e4e4e0", 0.42], ["흑니켈", "#5a5b60", 0.44], ["골드", "#e3b23c", 0.42]], "MONO": [["블랙", "#141414"], ["화이트", "#f4f4f2"], ["은박", "#c9cbcf"], ["금박", "#d2a948"], ["빨강", "#c0262f"]]};
+const COLORS={"LEATHER": [["블랙", "#1c1c1f"], ["네이비", "#1f2944"], ["로얄 블루", "#2347a8"], ["퍼시픽 블루", "#2c6aa3"], ["블루비스타", "#3b7cc4"], ["라구나 세카 블루", "#2b86d6"], ["일렉트릭블루", "#1b8fe6"], ["시안블루", "#1fa6d8"], ["슬레이트 블루", "#4f6886"], ["터쿼이즈", "#034f66"], ["민트", "#8fd3c1"], ["그린", "#1f6a47"], ["더글라스", "#425944"], ["골드 브라운", "#8a5a2c"], ["레드", "#b31f2a"], ["오렌지", "#e52a00"], ["옐로우", "#efaa00"], ["레몬", "#f0e35a"], ["핑크", "#df7898"], ["핫핑크", "#de347c"], ["퍼플", "#5a2a98"], ["화이트", "#f1efe9"], ["아이보리", "#e8dfcb"], ["크림", "#eee1bf"], ["슬레이트 그레이", "#6f818d"], ["솔리드 그레이", "#7b7e83"], ["느와르", "#5a544f"]], "LINING": [["블랙", "#1c1c1f"], ["화이트", "#f1efe9"], ["레드", "#5e161c"], ["핑크", "#efb3c6"], ["핫핑크", "#de347c"], ["오렌지", "#e2661b"], ["베이지", "#d6c2a0"]], "THREAD": [["화이트", "#f2f0ea"], ["아이보리", "#e6dcc4"], ["블랙", "#1d1d1f"], ["골드", "#c9a14a"], ["실버", "#b8bcc1"], ["그레이", "#7f8489"], ["레드", "#c0262f"], ["오렌지", "#e8701f"], ["옐로우", "#efc52a"], ["핑크", "#f0a3bd"], ["라벤더", "#b48be0"], ["네이비", "#22305a"], ["블루", "#2f6fd0"], ["그린", "#2f7a4f"]], "EDGE": [["블랙", "#161616"], ["카키(819)", "#2f4b32"], ["화이트", "#efede8"], ["네이비", "#1c2440"], ["브라운", "#4a2e1c"], ["레드", "#9e1d25"], ["그레이", "#6e7176"]], "METAL": [["니켈", "#e4e4e0", 0.42], ["흑니켈", "#5a5b60", 0.44], ["골드", "#e3b23c", 0.42]], "MONO": [["블랙", "#141414"], ["화이트", "#f4f4f2"], ["은박", "#c9cbcf"], ["금박", "#d2a948"], ["빨강", "#c0262f"]], "PRESETS": [["올블랙", {"panel": "블랙", "band": null, "lining": "블랙", "thread": "블랙", "edge": "블랙", "eband": null, "metal": "흑니켈"}], ["블랙 골드", {"panel": "블랙", "band": null, "lining": "블랙", "thread": "골드", "edge": "블랙", "eband": null, "metal": "골드"}], ["블랙 실버", {"panel": "블랙", "band": null, "lining": "블랙", "thread": "실버", "edge": "블랙", "eband": null, "metal": "니켈"}], ["더글라스 베이지", {"panel": "더글라스", "band": null, "lining": "베이지", "thread": "아이보리", "edge": "카키(819)", "eband": null, "metal": "골드"}], ["퍼플 라벤더", {"panel": "퍼플", "band": null, "lining": "블랙", "thread": "라벤더", "edge": "블랙", "eband": null, "metal": "흑니켈"}], ["네이비 아이보리", {"panel": "네이비", "band": "아이보리", "lining": "베이지", "thread": "아이보리", "edge": "네이비", "eband": null, "metal": "니켈"}], ["블랙 레드", {"panel": "블랙", "band": "레드", "lining": "레드", "thread": "블랙", "edge": "블랙", "eband": null, "metal": "흑니켈"}], ["로얄 블루 옐로우", {"panel": "로얄 블루", "band": "옐로우", "lining": "블랙", "thread": "화이트", "edge": "블랙", "eband": null, "metal": "니켈"}]]};
 const {LEATHER,LINING,THREAD,EDGE,METAL,MONO}=COLORS;
-const PRESETS=[
- ['사진 속 퍼플',{panel:'퍼플',band:null,lining:'블랙',lband:null,thread:'라벤더',edge:'블랙',eband:null}],
- ['올블랙',{panel:'블랙',band:null,lining:'블랙',lband:null,thread:'블랙',edge:'블랙',eband:null}],
- ['블랙 골드',{panel:'블랙',band:null,lining:'블랙',lband:null,thread:'골드',edge:'블랙',eband:null}],
- ['블랙 실버',{panel:'블랙',band:null,lining:'블랙',lband:null,thread:'실버',edge:'블랙',eband:null}],
- ['블랙 오렌지',{panel:'블랙',band:null,lining:'오렌지',lband:null,thread:'오렌지',edge:'블랙',eband:null}],
- ['네이비 아이보리',{panel:'네이비',band:'아이보리',lining:'베이지',lband:null,thread:'아이보리',edge:'블랙',eband:null}],
- ['로얄 블루 옐로우',{panel:'로얄 블루',band:'옐로우',lining:'블랙',lband:null,thread:'화이트',edge:'블랙',eband:null}],
-];
+// 추천 조합은 '색상.json'의 PRESETS(관리 화면에서 색 이름을 바꾸면 같이 바뀐다). band(옆면·체결 스트랩)가 있으면 투톤이고, 이름 뒤에 '(투톤)'이 저절로 붙는다(사용자 요청)
+const PRESETS=COLORS.PRESETS||[];
 const st={two:false,all:'퍼플',panel:'퍼플',band:null,lining:'블랙',lband:null,thread:'라벤더',edge:'블랙',eband:null,metal:'흑니켈',mono:'금박'};
 const hex=(list,n)=>n&&n[0]==='#'?n:(list.find(x=>x[0]===n)||list[0])[1];  // '#'로 시작 = 직접 고른 색
 const label=v=>v&&v[0]==='#'?'직접 고른 색 '+v.toUpperCase():v;
@@ -225,7 +224,8 @@ function grainNormal(){
 
 const stage=document.getElementById('stage');
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.4;
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));// 제품 색 그대로 보이는 보정(Neutral). 밝기 0.79 = 앞면을 정면에서 볼 때 화면 색이 색 코드와 같아지도록 잰 값(회색 #808080 → #818181)
+renderer.toneMapping=THREE.NeutralToneMapping;renderer.toneMappingExposure=.79;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 stage.prepend(renderer.domElement);
 const scene=new THREE.Scene();
@@ -425,7 +425,7 @@ function fixSt(){for(const[k,l]of Object.entries(LIST_OF)){const v=st[k];if(v&&v
 function buildSwatches(){for(const[id]of SW){const el=document.getElementById(id);el.textContent='';let n=el.nextElementSibling;if(n&&n.classList.contains('picker'))n.remove()}
   for(const a of SW)swatches(...a)}
 fixSt();buildSwatches();
-window.GIDAL={COLORS,st,apply:()=>apply(),rebuild:()=>{fixSt();buildSwatches();apply()}};  // 맥 '색상 관리' 화면이 쓴다
+window.GIDAL={COLORS,st,apply:()=>apply(),rebuild:()=>{fixSt();buildSwatches();apply()},applyPreset:p=>applyPreset(p),buildPresets:()=>buildPresets()};  // 맥 '색상 관리' 화면이 쓴다
 // 각인 문구: 활자 세트(Maxita Futura Medium Italic)에 있는 글자만, 15자까지. 다른 글자는 입력하는 대로 지운다
 const mt_=document.getElementById('monotext');
 const MONO_OK=/[A-Za-z0-9 .,;:_'!@#$%&()+\-*/?♡♥]/;
@@ -464,7 +464,16 @@ gloss();
 function egloss(){const g=.2;for(const e of[M.edge,M.edge_band]){e.roughness=.95-.6*g;e.clearcoat=.6*g;e.clearcoatRoughness=.4}}
 egloss();
 const pe=document.getElementById('presets');
-for(const[n,p]of PRESETS){const b=document.createElement('button');b.className='btn';b.textContent=n;b.onclick=()=>{Object.assign(st,p);setTwo(!!p.band)};pe.append(b)}
+function applyPreset(p){Object.assign(st,p);fixSt();setTwo(!!p.band)}
+function buildPresets(){pe.textContent='';for(const[n,p]of PRESETS){const b=document.createElement('button');b.className='btn';b.textContent=p.band?n+' (투톤)':n;b.onclick=()=>{applyPreset(p);openPresets(false)};pe.append(b)}
+  document.getElementById('pbtn').hidden=!PRESETS.length}
+buildPresets();
+// 추천 조합은 버튼을 눌러야 펼쳐진다(사용자 요청: 늘 떠 있으면 모델을 가림). 고르거나 바깥을 누르거나 Esc면 접힌다
+const pbtn=document.getElementById('pbtn');
+function openPresets(on){pe.hidden=!on;pbtn.setAttribute('aria-expanded',on)}
+pbtn.onclick=()=>openPresets(pe.hidden);
+document.addEventListener('pointerdown',e=>{if(!pe.hidden&&!e.target.closest('.presetbar'))openPresets(false)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!pe.hidden)openPresets(false)});
 document.getElementById('copy').onclick=async e=>{const t=`[색 조합 문의] ${summary()} (${MODELS[cur].name})`;
   try{await navigator.clipboard.writeText(t);e.target.textContent='복사했습니다'}catch{const r=document.createRange();const el=document.getElementById('sum');el.textContent=t;r.selectNodeContents(el);getSelection().removeAllRanges();getSelection().addRange(r);e.target.textContent='선택됨 · 직접 복사하세요'}setTimeout(()=>e.target.textContent='조합 문구 복사',1800)};
 
@@ -506,6 +515,8 @@ function selectPart(i){
 function closePop(){if(sel>=0&&PARTS[sel].mono)closePart()}  // 키 종류를 바꿨을 때 각인 창이 열려 있으면 접는다
 // 카드가 가리는 만큼 모델을 옆(휴대폰은 위)으로 비켜 그린다
 function layoutStage(){const w=stage.clientWidth,h=stage.clientHeight;if(!w)return;
+  const pb=document.querySelector('.presetbar'),narrow=matchMedia('(max-width:900px)').matches;  // 컴퓨터: 부위 카드는 추천 조합 줄 바로 아래
+  if(!narrow&&pb&&!pb.hidden){const t=pb.offsetTop+pb.offsetHeight+12;dock.style.top=t+'px';dock.style.maxHeight=`calc(100% - ${t+20}px)`}else{dock.style.top='';dock.style.maxHeight=''}
   if(w<700)cam.setViewOffset(w,h,0,Math.round(dock.offsetHeight/2*.8),w,h);else cam.setViewOffset(w,h,-Math.round((dock.offsetWidth+24)/2),0,w,h)}
 new ResizeObserver(layoutStage).observe(dock);
 // 어느 부위가 마우스 아래에 있는지: 부위마다 다른 색으로 작게 한 번 더 그려서 읽는다(가려진 곳은 안 잡힌다)
