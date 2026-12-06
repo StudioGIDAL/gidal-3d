@@ -54,10 +54,21 @@ button{font-family:inherit;color:inherit}
   background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 0 0 .5px rgba(0,0,0,.08),0 6px 20px rgba(0,0,0,.12)}
 .pbtn i{width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .2s;opacity:.7}
 .pbtn[aria-expanded="true"] i{transform:translateY(1px) rotate(-135deg)}
-.presetbar .presets{position:absolute;left:0;top:calc(100% + 8px);width:max-content;max-width:min(560px,calc(100vw - 40px));margin:0;padding:10px;flex-wrap:wrap;gap:6px;overflow:visible;
+.presetbar .presets{position:absolute;left:0;top:calc(100% + 8px);width:min(640px,calc(100vw - 56px));max-height:min(68vh,500px);margin:0;padding:10px;
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px;overflow-y:auto;overscroll-behavior:contain;
   border-radius:18px;background:color-mix(in srgb,var(--surface) 96%,transparent);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);box-shadow:0 18px 50px rgba(0,0,0,.35),0 0 0 1px var(--line2)}
-.presetbar .presets[hidden]{display:none}
-.presetbar .presets .btn{background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);padding:6px 12px;font-size:12.5px}
+.presetbar .presets[hidden]{display:none!important}
+.presetbar .presets .pcard{position:relative;display:flex;flex-direction:column;align-items:center;padding:6px 6px 8px;border:1px solid var(--line);border-radius:14px;
+  background:color-mix(in srgb,var(--chip) 70%,transparent);cursor:pointer;text-align:center;transition:border-color .16s,transform .16s,background .16s}
+.presetbar .presets .pcard:hover{border-color:var(--ink);background:var(--chip);transform:translateY(-1px)}
+.presetbar .presets .pthumb{width:100%;aspect-ratio:1;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 42%,var(--stageA) 0%,var(--stageB) 100%)}
+.presetbar .presets .pthumb img{width:100%;height:100%;object-fit:contain;display:block}
+.presetbar .presets .ptwo{position:absolute;top:5px;right:5px;padding:2px 5px;border-radius:999px;font-size:10px;font-weight:600;line-height:1.1;
+  background:color-mix(in srgb,var(--surface) 82%,transparent);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.22)}
+.presetbar .presets .pname{margin-top:6px;font-size:11.5px;font-weight:600;line-height:1.25;color:var(--ink);width:100%;word-break:keep-all}
+.presetbar .presets .pdots{margin-top:4px;display:flex;align-items:center;justify-content:center;gap:4px}
+.presetbar .presets .pdots i{width:9px;height:9px;border-radius:50%;display:block;box-shadow:inset 0 0 0 1px rgba(128,128,128,.35),0 1px 2px rgba(0,0,0,.2)}
 /* 부위 카드(무대 왼쪽에 떠 있음): 위는 부위 목록, 아래는 고른 부위의 색 */
 .dock{position:absolute;left:24px;top:92px;z-index:4;width:312px;max-height:calc(100% - 112px);display:flex;flex-direction:column;
   border-radius:22px;background:var(--glass);backdrop-filter:blur(22px) saturate(1.7);-webkit-backdrop-filter:blur(22px) saturate(1.7);
@@ -151,7 +162,7 @@ button{font-family:inherit;color:inherit}
   .ovr{right:12px;top:12px}.ovl{bottom:14px;max-width:calc(100% - 24px);overflow-x:auto;scrollbar-width:none}
   .ov .btn{padding:7px 11px;font-size:12.5px}
   .hint{display:none}
-  .presetbar{left:12px;top:104px}.pbtn{padding:6px 12px;font-size:12.5px}.presetbar .presets{gap:5px;max-width:calc(100vw - 24px)}.presetbar .presets .btn{padding:5px 10px;font-size:12px}
+  .presetbar{left:12px;top:104px}.pbtn{padding:6px 12px;font-size:12.5px}.presetbar .presets{width:calc(100vw - 24px);max-height:56vh;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px}.presetbar .presets .pcard{padding:5px 5px 7px}.presetbar .presets .pname{font-size:11px}
   .dock{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:62%;border-radius:18px}
   .dtabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:6px 8px 8px}
   .dtab{padding:7px 10px 7px 8px;border-radius:12px;font-size:12.5px;gap:7px}.dtab b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.dtab:after{margin-left:auto}.dtab i{width:15px;height:15px}.dtab small{display:none}
@@ -203,7 +214,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 
 // 색 목록은 '색상.json'에서 온다(맥의 '색상 관리 열기'로 고친다). [이름, 색, (금속만) 거칠기]
-const COLORS={"LEATHER": [["블랙", "#1c1c1f"], ["네이비", "#1f2944"], ["로얄 블루", "#2347a8"], ["퍼시픽 블루", "#2c6aa3"], ["블루비스타", "#3b7cc4"], ["라구나 세카 블루", "#2b86d6"], ["일렉트릭블루", "#1b8fe6"], ["시안블루", "#1fa6d8"], ["슬레이트 블루", "#4f6886"], ["터쿼이즈", "#034f66"], ["민트", "#8fd3c1"], ["그린", "#1f6a47"], ["더글라스", "#425944"], ["골드 브라운", "#8a5a2c"], ["레드", "#b31f2a"], ["오렌지", "#e52a00"], ["옐로우", "#efaa00"], ["레몬", "#f0e35a"], ["핑크", "#df7898"], ["핫핑크", "#de347c"], ["퍼플", "#5a2a98"], ["화이트", "#f1efe9"], ["아이보리", "#e8dfcb"], ["크림", "#eee1bf"], ["슬레이트 그레이", "#6f818d"], ["솔리드 그레이", "#7b7e83"], ["느와르", "#5a544f"]], "LINING": [["블랙", "#1c1c1f"], ["화이트", "#f1efe9"], ["레드", "#5e161c"], ["핑크", "#efb3c6"], ["핫핑크", "#de347c"], ["오렌지", "#e2661b"], ["베이지", "#d6c2a0"]], "THREAD": [["화이트", "#f2f0ea"], ["아이보리", "#e6dcc4"], ["블랙", "#1d1d1f"], ["골드", "#c9a14a"], ["실버", "#b8bcc1"], ["그레이", "#7f8489"], ["레드", "#c0262f"], ["오렌지", "#e8701f"], ["옐로우", "#efc52a"], ["핑크", "#f0a3bd"], ["라벤더", "#b48be0"], ["네이비", "#22305a"], ["블루", "#2f6fd0"], ["그린", "#2f7a4f"]], "EDGE": [["블랙", "#161616"], ["아이보리(506)", "#e7e3cb"], ["카키(819)", "#2f4b32"], ["화이트", "#efede8"], ["네이비", "#1c2440"], ["브라운", "#4a2e1c"], ["레드", "#9e1d25"], ["그레이", "#6e7176"], ["핑크", "#e89ab0"], ["오렌지", "#e2661b"]], "METAL": [["니켈", "#e4e4e0", 0.42], ["흑니켈", "#5a5b60", 0.44], ["골드", "#e3b23c", 0.42]], "MONO": [["블랙", "#141414"], ["화이트", "#f4f4f2"], ["은박", "#c9cbcf"], ["금박", "#d2a948"], ["빨강", "#c0262f"]], "PRESETS": [["올블랙", {"panel": "블랙", "band": null, "lining": "블랙", "thread": "블랙", "edge": "블랙", "eband": null, "metal": "흑니켈"}], ["블랙 골드", {"panel": "블랙", "band": null, "lining": "블랙", "thread": "골드", "edge": "블랙", "eband": null, "metal": "흑니켈"}], ["블랙 실버", {"panel": "블랙", "band": null, "lining": "블랙", "thread": "실버", "edge": "블랙", "eband": null, "metal": "니켈"}], ["더글라스 베이지", {"panel": "더글라스", "band": null, "lining": "베이지", "thread": "아이보리", "edge": "카키(819)", "eband": null, "metal": "골드"}], ["퍼플 라벤더", {"panel": "퍼플", "band": null, "lining": "블랙", "thread": "라벤더", "edge": "블랙", "eband": null, "metal": "흑니켈"}], ["네이비 아이보리", {"panel": "네이비", "band": "아이보리", "lining": "블랙", "thread": "아이보리", "edge": "네이비", "eband": "아이보리(506)", "metal": "니켈", "lband": "화이트"}], ["블랙 레드", {"panel": "블랙", "band": "레드", "lining": "레드", "thread": "블랙", "edge": "블랙", "eband": null, "metal": "흑니켈"}], ["로얄 블루 옐로우", {"panel": "로얄 블루", "band": "옐로우", "lining": "화이트", "thread": "옐로우", "edge": "화이트", "eband": null, "metal": "니켈"}], ["올블랙", {"panel": "블랙", "band": null, "lining": "블랙", "thread": "블랙", "edge": "블랙", "eband": null, "metal": "니켈", "keys": ["기아 신형"]}], ["블랙 실버", {"panel": "블랙", "band": null, "lining": "블랙", "thread": "실버", "edge": "블랙", "eband": null, "metal": "니켈", "keys": ["기아 신형"]}], ["블랙 골드", {"panel": "블랙", "band": null, "lining": "블랙", "thread": "골드", "edge": "블랙", "eband": null, "metal": "흑니켈", "keys": ["기아 신형"]}], ["블랙 핑크", {"panel": "블랙", "band": null, "lining": "핑크", "thread": "핑크", "edge": "핑크", "eband": null, "metal": "니켈", "keys": ["기아 신형"]}], ["블랙 레드", {"panel": "블랙", "band": null, "lining": "레드", "thread": "레드", "edge": "레드", "eband": null, "metal": "흑니켈", "keys": ["기아 신형"]}], ["블랙 오렌지", {"panel": "블랙", "band": null, "lining": "오렌지", "thread": "오렌지", "edge": "오렌지", "eband": null, "metal": "니켈", "keys": ["기아 신형"]}], ["더글라스 베이지", {"panel": "더글라스", "band": null, "lining": "베이지", "thread": "아이보리", "edge": "카키(819)", "eband": null, "metal": "골드", "keys": ["기아 신형"]}], ["더글라스 블랙", {"panel": "더글라스", "band": null, "lining": "블랙", "thread": "아이보리", "edge": "카키(819)", "eband": null, "metal": "골드", "keys": ["기아 신형"]}], ["느와르", {"panel": "느와르", "band": null, "lining": "블랙", "thread": "아이보리", "edge": "그레이", "eband": null, "metal": "니켈", "keys": ["기아 신형"]}], ["퍼시픽 블루", {"panel": "퍼시픽 블루", "band": null, "lining": "블랙", "thread": "블루", "edge": "블랙", "eband": null, "metal": "흑니켈", "keys": ["기아 신형"]}], ["레드 블랙", {"panel": "레드", "band": null, "lining": "블랙", "thread": "레드", "edge": "블랙", "eband": null, "metal": "니켈", "keys": ["기아 신형"]}], ["옐로우 블랙", {"panel": "옐로우", "band": null, "lining": "블랙", "thread": "옐로우", "edge": "블랙", "eband": null, "metal": "흑니켈", "keys": ["기아 신형"]}], ["그린 블랙", {"panel": "그린", "band": null, "lining": "블랙", "thread": "화이트", "edge": "블랙", "eband": null, "metal": "흑니켈", "keys": ["기아 신형"]}], ["오렌지", {"panel": "오렌지", "band": null, "lining": "오렌지", "thread": "오렌지", "edge": "오렌지", "eband": null, "metal": "흑니켈", "keys": ["기아 신형"]}], ["슬레이트 그레이", {"panel": "슬레이트 그레이", "band": null, "lining": "블랙", "thread": "그레이", "edge": "그레이", "eband": null, "metal": "흑니켈", "keys": ["기아 신형"]}], ["블루비스타", {"panel": "블루비스타", "band": null, "lining": "블랙", "thread": "블루", "edge": "그레이", "eband": null, "metal": "흑니켈", "keys": ["기아 신형"]}], ["터쿼이즈 블랙", {"panel": "터쿼이즈", "band": null, "lining": "블랙", "thread": "블루", "edge": "블랙", "eband": null, "metal": "흑니켈", "keys": ["기아 신형"]}], ["네이비 아이보리", {"panel": "네이비", "band": "아이보리", "lining": "블랙", "thread": "아이보리", "edge": "네이비", "eband": "화이트", "metal": "니켈", "keys": ["기아 신형"]}], ["퍼시픽블루 블랙", {"panel": "퍼시픽 블루", "band": "블랙", "lining": "블랙", "thread": "블루", "edge": "블랙", "eband": null, "metal": "흑니켈", "keys": ["기아 신형"]}], ["아이보리 터쿼이즈", {"panel": "아이보리", "band": "터쿼이즈", "lining": "화이트", "thread": "아이보리", "edge": "화이트", "eband": "블랙", "metal": "흑니켈", "keys": ["기아 신형"]}], ["아이보리 블랙", {"panel": "아이보리", "band": "블랙", "lining": "화이트", "thread": "아이보리", "edge": "화이트", "eband": "블랙", "metal": "흑니켈", "keys": ["기아 신형"]}], ["화이트 블랙", {"panel": "화이트", "band": "블랙", "lining": "화이트", "thread": "화이트", "edge": "화이트", "eband": "블랙", "metal": "흑니켈", "keys": ["기아 신형"]}]]};
+const COLORS={"LEATHER": [["블랙", "#1c1c1f"], ["네이비", "#1f2944"], ["로얄 블루", "#2347a8"], ["퍼시픽 블루", "#2c6aa3"], ["블루비스타", "#8ca3c3"], ["라구나 세카 블루", "#2b86d6"], ["일렉트릭블루", "#1b8fe6"], ["시안블루", "#1fa6d8"], ["슬레이트 블루", "#4f6886"], ["터쿼이즈", "#034f66"], ["민트", "#8fd3c1"], ["그린", "#00b882"], ["더글라스", "#425944"], ["골드 브라운", "#8a5a2c"], ["레드", "#b31f2a"], ["오렌지", "#e52a00"], ["옐로우", "#efaa00"], ["레몬", "#f0e35a"], ["핑크", "#df7898"], ["핫핑크", "#de347c"], ["퍼플", "#5a2a98"], ["화이트", "#f1efe9"], ["아이보리", "#e8dfcb"], ["크림", "#eee1bf"], ["슬레이트 그레이", "#6f818d"], ["솔리드 그레이", "#7b7e83"], ["느와르", "#5a544f"]], "LINING": [["블랙", "#1c1c1f"], ["화이트", "#f1efe9"], ["레드", "#5e161c"], ["핑크", "#efb3c6"], ["핫핑크", "#de347c"], ["오렌지", "#e2661b"], ["베이지", "#d6c2a0"]], "THREAD": [["화이트(800)", "#f0f0f0"], ["아이보리(169)", "#d7c2a8"], ["베이지(170)", "#bc9b82"], ["블랙(1274)", "#1c1c1c"], ["골드(842)", "#724f39"], ["실버", "#b8bcc1"], ["그레이", "#7f8489"], ["레드(26)", "#79030d"], ["오렌지(155)", "#dd2911"], ["옐로우", "#efc52a"], ["핑크(663)", "#f579a2"], ["라벤더", "#b48be0"], ["네이비", "#22305a"], ["블루(197)", "#0883bb"], ["블루(1932)", "#456e9c"], ["그린(401)", "#09ac7a"], ["터쿼이즈(254)", "#077a7a"]], "EDGE": [["블랙(6499)", "#161616"], ["아이보리(506)", "#e7e3cb"], ["카키(819)", "#2f4b32"], ["화이트(6451)", "#f2f2f0"], ["네이비(662)", "#173953"], ["브라운(611)", "#332118"], ["레드(544)", "#af3c38"], ["그레이(673)", "#454e54"], ["핑크(555)", "#bd7d8e"], ["오렌지(2266)", "#d1532f"], ["소라(648)", "#81a2bf"], ["옐로우(537)", "#d38029"], ["라벤더(577)", "#8b7ea4"]], "METAL": [["니켈", "#e4e4e0", 0.42], ["흑니켈", "#5a5b60", 0.44], ["골드", "#e3b23c", 0.42]], "MONO": [["블랙", "#141414"], ["화이트", "#f4f4f2"], ["은박", "#c9cbcf"], ["금박", "#d2a948"], ["빨강", "#c0262f"]], "PRESETS": [["올블랙", {"panel": "블랙", "band": null, "lining": "블랙", "thread": "블랙(1274)", "edge": "블랙(6499)", "eband": null, "metal": "흑니켈"}], ["블랙 골드", {"panel": "블랙", "band": null, "lining": "블랙", "thread": "골드(842)", "edge": "블랙(6499)", "eband": null, "metal": "흑니켈"}], ["블랙 실버", {"panel": "블랙", "band": null, "lining": "블랙", "thread": "실버", "edge": "블랙(6499)", "eband": null, "metal": "니켈"}], ["더글라스 베이지", {"panel": "더글라스", "band": null, "lining": "베이지", "thread": "베이지(170)", "edge": "카키(819)", "eband": null, "metal": "골드"}], ["퍼플 라벤더", {"panel": "퍼플", "band": null, "lining": "블랙", "thread": "라벤더", "edge": "블랙(6499)", "eband": null, "metal": "흑니켈"}], ["네이비 아이보리", {"panel": "네이비", "band": "아이보리", "lining": "블랙", "thread": "아이보리(169)", "edge": "네이비(662)", "eband": "아이보리(506)", "metal": "니켈", "lband": "화이트"}], ["블랙 레드", {"panel": "블랙", "band": "레드", "lining": "레드", "thread": "블랙(1274)", "edge": "블랙(6499)", "eband": null, "metal": "흑니켈"}], ["로얄 블루 옐로우", {"panel": "로얄 블루", "band": "옐로우", "lining": "화이트", "thread": "옐로우", "edge": "화이트(6451)", "eband": null, "metal": "니켈"}], ["올블랙", {"panel": "블랙", "band": null, "lining": "블랙", "thread": "블랙(1274)", "edge": "블랙(6499)", "eband": null, "metal": "니켈", "keys": ["기아 신형"]}], ["블랙 실버", {"panel": "블랙", "band": null, "lining": "블랙", "thread": "실버", "edge": "블랙(6499)", "eband": null, "metal": "니켈", "keys": ["기아 신형"]}], ["블랙 골드", {"panel": "블랙", "band": null, "lining": "블랙", "thread": "골드(842)", "edge": "블랙(6499)", "eband": null, "metal": "흑니켈", "keys": ["기아 신형"]}], ["블랙 핑크", {"panel": "블랙", "band": null, "lining": "핑크", "thread": "핑크(663)", "edge": "핑크(555)", "eband": null, "metal": "니켈", "keys": ["기아 신형"]}], ["블랙 레드", {"panel": "블랙", "band": null, "lining": "레드", "thread": "레드(26)", "edge": "레드(544)", "eband": null, "metal": "흑니켈", "keys": ["기아 신형"]}], ["블랙 오렌지", {"panel": "블랙", "band": null, "lining": "오렌지", "thread": "오렌지(155)", "edge": "오렌지(2266)", "eband": null, "metal": "니켈", "keys": ["기아 신형"]}], ["더글라스 베이지", {"panel": "더글라스", "band": null, "lining": "베이지", "thread": "베이지(170)", "edge": "카키(819)", "eband": null, "metal": "골드", "keys": ["기아 신형"]}], ["더글라스 블랙", {"panel": "더글라스", "band": null, "lining": "블랙", "thread": "아이보리(169)", "edge": "블랙(6499)", "eband": null, "metal": "흑니켈", "keys": ["기아 신형"]}], ["느와르", {"panel": "느와르", "band": null, "lining": "블랙", "thread": "아이보리(169)", "edge": "그레이(673)", "eband": null, "metal": "니켈", "keys": ["기아 신형"]}], ["퍼시픽 블루", {"panel": "퍼시픽 블루", "band": null, "lining": "블랙", "thread": "블루(197)", "edge": "블랙(6499)", "eband": null, "metal": "흑니켈", "keys": ["기아 신형"]}], ["레드 블랙", {"panel": "레드", "band": null, "lining": "블랙", "thread": "레드(26)", "edge": "블랙(6499)", "eband": null, "metal": "니켈", "keys": ["기아 신형"]}], ["옐로우 블랙", {"panel": "옐로우", "band": null, "lining": "블랙", "thread": "옐로우", "edge": "블랙(6499)", "eband": null, "metal": "흑니켈", "keys": ["기아 신형"]}], ["그린 블랙", {"panel": "그린", "band": null, "lining": "블랙", "thread": "그린(401)", "edge": "블랙(6499)", "eband": null, "metal": "흑니켈", "keys": ["기아 신형"]}], ["오렌지", {"panel": "오렌지", "band": null, "lining": "오렌지", "thread": "오렌지(155)", "edge": "오렌지(2266)", "eband": null, "metal": "흑니켈", "keys": ["기아 신형"]}], ["슬레이트 그레이", {"panel": "슬레이트 그레이", "band": null, "lining": "블랙", "thread": "그레이", "edge": "그레이(673)", "eband": null, "metal": "흑니켈", "keys": ["기아 신형"]}], ["블루비스타", {"panel": "블루비스타", "band": null, "lining": "블랙", "thread": "블루(1932)", "edge": "소라(648)", "eband": null, "metal": "흑니켈", "keys": ["기아 신형"]}], ["터쿼이즈 블랙", {"panel": "터쿼이즈", "band": null, "lining": "블랙", "thread": "터쿼이즈(254)", "edge": "블랙(6499)", "eband": null, "metal": "흑니켈", "keys": ["기아 신형"]}], ["네이비 아이보리", {"panel": "네이비", "band": "아이보리", "lining": "블랙", "thread": "아이보리(169)", "edge": "네이비(662)", "eband": "아이보리(506)", "metal": "니켈", "keys": ["기아 신형"], "lband": "화이트"}], ["퍼시픽블루 블랙", {"panel": "퍼시픽 블루", "band": "블랙", "lining": "블랙", "thread": "블루(197)", "edge": "블랙(6499)", "eband": null, "metal": "흑니켈", "keys": ["기아 신형"]}], ["아이보리 터쿼이즈", {"panel": "아이보리", "band": "터쿼이즈", "lining": "화이트", "thread": "아이보리(169)", "edge": "아이보리(506)", "eband": "블랙(6499)", "metal": "흑니켈", "keys": ["기아 신형"], "lband": "블랙"}], ["아이보리 블랙", {"panel": "아이보리", "band": "블랙", "lining": "화이트", "thread": "아이보리(169)", "edge": "아이보리(506)", "eband": "블랙(6499)", "metal": "흑니켈", "keys": ["기아 신형"], "lband": "블랙"}], ["화이트 블랙", {"panel": "화이트", "band": "블랙", "lining": "화이트", "thread": "화이트(800)", "edge": "화이트(6451)", "eband": "블랙(6499)", "metal": "흑니켈", "keys": ["기아 신형"], "lband": "블랙"}]]};
 const {LEATHER,LINING,THREAD,EDGE,METAL,MONO}=COLORS;
 // 추천 조합은 '색상.json'의 PRESETS(관리 화면에서 색 이름을 바꾸면 같이 바뀐다). band(옆면·체결 스트랩)가 있으면 투톤이고, 이름 뒤에 '(투톤)'이 저절로 붙는다(사용자 요청)
 const PRESETS=COLORS.PRESETS||[];
@@ -352,7 +363,7 @@ function show(i){
   const put=s=>{flipper.clear();flipper.add(s);ringObj.clear();ring=m.ring&&loadedRing[i]?m.ring:null;if(ring)ringObj.add(loadedRing[i]);
     hasMono=false;s.traverse(o=>{if(o.isMesh&&o.material===M.monogram)hasMono=true});
     document.getElementById('monogrp').hidden=!hasMono;drawMono();
-    const ty=T.y;place();cam.position.y+=T.y-ty;ctl.target.copy(T);ctl.update();swing(.9);apply()};  // 띄운 높이만큼 카메라도 같이
+    const ty=T.y;place();cam.position.y+=T.y-ty;ctl.target.copy(T);ctl.update();swing(.9);apply();if(!pe.hidden)renderPresetThumbs()};  // 띄운 높이만큼 카메라도 같이
   if(loaded[i])return put(loaded[i]);
   _u(m.g,m.s).then(buf=>new GLTFLoader().parse(buf,'',g=>{
     let rm=null;
@@ -479,12 +490,62 @@ function applyPreset(p){const{keys,...c}=p;Object.assign(st,{band:null,lband:nul
 // keys = 이 조합을 보여 줄 키 종류(없으면 모든 키). 스마트스토어 실제 판매 조합은 그 키에만(사용자 요청)
 const keyName=()=>MODELS[cur].name.replace(/ 스마트키$/,'');
 const presetsHere=()=>{const own=PRESETS.filter(([,p])=>p.keys&&p.keys.includes(keyName()));return own.length?own:PRESETS.filter(([,p])=>!p.keys||!p.keys.length)};  // 그 키 전용 조합(스토어 실제 판매 색)이 있으면 그것만
-function buildPresets(){pe.textContent='';for(const[n,p]of presetsHere()){const b=document.createElement('button');b.className='btn';b.textContent=isTwo(p)?n+' (투톤)':n;b.onclick=()=>{applyPreset(p);openPresets(false)};pe.append(b)}
-  document.getElementById('pbtn').hidden=!presetsHere().length}
+function presetKey(p){const band=p.band||p.panel,lband=p.lband||p.lining,eband=p.eband||p.edge,mt=METAL.find(x=>x[0]===p.metal)||METAL[1];
+  return [cur,hex(LEATHER,p.panel),hex(LEATHER,band),hex(LINING,p.lining),hex(LINING,lband),hex(THREAD,p.thread),hex(EDGE,p.edge),hex(EDGE,eband),mt[1],mt[2]].join('|')}
+const thumbCache=new Map(),thumbCam=new THREE.PerspectiveCamera(28,1,1,5000);
+const thumbCvs=document.createElement('canvas');thumbCvs.width=thumbCvs.height=160;
+const thumbCtx=thumbCvs.getContext('2d');
+function paintPresetMats(p){
+  const band=p.band||p.panel,lband=p.lband||p.lining,eband=p.eband||p.edge,mt=METAL.find(x=>x[0]===p.metal)||METAL[1];
+  M.leather_panel.color.set(hex(LEATHER,p.panel));M.leather_band.color.set(hex(LEATHER,band));M.leather_strap.color.set(hex(LEATHER,band));
+  M.lining.color.set(hex(LINING,p.lining));M.lining_band.color.set(hex(LINING,lband));
+  M.thread.color.set(hex(THREAD,p.thread));M.edge.color.set(hex(EDGE,p.edge));M.edge_band.color.set(hex(EDGE,eband));
+  M.emboss_panel.color.copy(M.leather_panel.color).multiplyScalar(.45);M.emboss_band.color.copy(M.leather_band.color).multiplyScalar(.45);M.emboss_ring.color.copy(M.leather_panel.color).multiplyScalar(.6);
+  M.metal.color.set(mt[1]);M.metal.roughness=mt[2]}
+function renderPresetThumbs(){
+  if(!loaded[cur])return;
+  const todo=[...pe.querySelectorAll('.pcard')].filter(el=>!thumbCache.has(el.dataset.tk));
+  if(!todo.length){for(const el of pe.querySelectorAll('.pcard')){const img=el.querySelector('img');if(img&&!img.src)img.src=thumbCache.get(el.dataset.tk)}return}
+  const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;
+  const dpr=renderer.getPixelRatio(),S=Math.min(160,Math.floor(Math.min(w,h)*.9)),px=Math.round(S*dpr);
+  const prevFlip=flipped,prevPhi=phi,prevOmega=omega,prevGround=ground.visible,prevMono=M.monogram.visible,prevAuto=renderer.shadowMap.autoUpdate;
+  const prevKeyPos=key.position.clone(),prevFillPos=fill.position.clone();
+  for(const m of Object.values(M))if(m.emissive)m.emissiveIntensity=0;
+  flipped=false;place();phi=0;omega=0;hangRing();
+  ground.visible=false;M.monogram.visible=false;renderer.shadowMap.autoUpdate=false;
+  thumbCam.position.copy(T).add(new THREE.Vector3(-92,110,154));thumbCam.lookAt(T);thumbCam.updateMatrixWorld();
+  key.position.copy(thumbCam.position).add(_v.copy(KEY_OFF).applyQuaternion(thumbCam.quaternion));
+  fill.position.copy(thumbCam.position).add(_v.copy(FILL_OFF).applyQuaternion(thumbCam.quaternion));
+  renderer.setScissorTest(true);renderer.setViewport(0,0,S,S);renderer.setScissor(0,0,S,S);
+  const byKey=new Map(presetsHere().map(([,p])=>[presetKey(p),p]));
+  for(const el of todo){
+    const tk=el.dataset.tk,p=byKey.get(tk);if(!p)continue;
+    if(!thumbCache.has(tk)){
+      paintPresetMats(p);renderer.setClearColor(0,0);renderer.clear();renderer.render(scene,thumbCam);
+      thumbCtx.clearRect(0,0,160,160);
+      thumbCtx.drawImage(renderer.domElement,0,renderer.domElement.height-px,px,px,0,0,160,160);
+      thumbCache.set(tk,thumbCvs.toDataURL('image/webp',.86))}
+    const img=el.querySelector('img');if(img)img.src=thumbCache.get(tk)}
+  renderer.setScissorTest(false);renderer.setViewport(0,0,w,h);
+  flipped=prevFlip;place();phi=prevPhi;omega=prevOmega;hangRing();
+  ground.visible=prevGround;M.monogram.visible=prevMono;renderer.shadowMap.autoUpdate=prevAuto;
+  key.position.copy(prevKeyPos);fill.position.copy(prevFillPos);
+  apply();renderer.render(scene,cam)}
+function buildPresets(){pe.textContent='';
+  for(const[n,p]of presetsHere()){
+    const b=document.createElement('button');b.className='pcard';b.type='button';
+    const two=isTwo(p),tk=presetKey(p);b.dataset.tk=tk;
+    const pHex=hex(LEATHER,p.panel),bHex=p.band?hex(LEATHER,p.band):null,lHex=hex(LINING,p.lining),tHex=hex(THREAD,p.thread),mHex=(METAL.find(x=>x[0]===p.metal)||METAL[1])[1];
+    const dots=[pHex,bHex,lHex,tHex,mHex].filter(Boolean).map(c=>`<i style="background:${c}"></i>`).join('');
+    const cached=thumbCache.get(tk)||'';
+    b.innerHTML=`${two?'<span class="ptwo">투톤</span>':''}<div class="pthumb"><img alt=""${cached?` src="${cached}"`:''}></div><span class="pname">${n}</span><span class="pdots">${dots}</span>`;
+    b.onclick=()=>{applyPreset(p);openPresets(false)};pe.append(b)}
+  document.getElementById('pbtn').hidden=!presetsHere().length;
+  if(!pe.hidden)renderPresetThumbs()}
 buildPresets();
 // 추천 조합은 버튼을 눌러야 펼쳐진다(사용자 요청: 늘 떠 있으면 모델을 가림). 고르거나 바깥을 누르거나 Esc면 접힌다
 const pbtn=document.getElementById('pbtn');
-function openPresets(on){pe.hidden=!on;pbtn.setAttribute('aria-expanded',on)}
+function openPresets(on){pe.hidden=!on;pbtn.setAttribute('aria-expanded',on);if(on)renderPresetThumbs()}
 pbtn.onclick=()=>openPresets(pe.hidden);
 document.addEventListener('pointerdown',e=>{if(!pe.hidden&&!e.target.closest('.presetbar'))openPresets(false)});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!pe.hidden)openPresets(false)});
@@ -536,7 +597,9 @@ function closePop(){if(sel>=0&&PARTS[sel].mono)closePart()}  // 키 종류를 �
 function layoutStage(){const w=stage.clientWidth,h=stage.clientHeight;if(!w)return;
   const pb=document.querySelector('.presetbar'),narrow=matchMedia('(max-width:900px)').matches;  // 컴퓨터: 부위 카드는 추천 조합 줄 바로 아래
   if(!narrow&&pb&&!pb.hidden){const t=pb.offsetTop+pb.offsetHeight+12;dock.style.top=t+'px';dock.style.maxHeight=`calc(100% - ${t+20}px)`}else{dock.style.top='';dock.style.maxHeight=''}
-  if(w<700)cam.setViewOffset(w,h,0,Math.round(dock.offsetHeight/2*.8),w,h);else cam.setViewOffset(w,h,-Math.round((dock.offsetWidth+24)/2),0,w,h)}
+  if(w<700)cam.setViewOffset(w,h,0,Math.round(dock.offsetHeight/2*.8),w,h);
+  else{const dr=dock.offsetWidth+24,ox=Math.max(0,Math.min(Math.round(dr/2),Math.round(dr+240-w/2)));
+    if(ox)cam.setViewOffset(w,h,-ox,0,w,h);else cam.clearViewOffset()}}
 new ResizeObserver(layoutStage).observe(dock);
 // 어느 부위가 마우스 아래에 있는지: 부위마다 다른 색으로 작게 한 번 더 그려서 읽는다(가려진 곳은 안 잡힌다)
 const PW=360,pickOf=new Map(),_cc=new THREE.Color();let pickRT=null,pickBuf=null,pw=0,ph=0,frame=0,overCanvas=false;
