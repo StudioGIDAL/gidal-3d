@@ -142,6 +142,14 @@ button{font-family:inherit;color:inherit}
 .gloss input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--surface);box-shadow:0 1px 4px rgba(0,0,0,.25),0 0 0 .5px rgba(0,0,0,.1);cursor:pointer}
 .gloss input::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:var(--surface);box-shadow:0 1px 4px rgba(0,0,0,.25)}
 .note{color:var(--ink3);font-size:12px;margin:22px 0 0;line-height:1.6}.note a{color:var(--ink2)}
+/* 조합 복사 창 */
+.copydlg{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.45)}
+.cbox{position:relative;width:min(440px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:var(--surface);color:var(--ink);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.cbox img{width:100%;border-radius:14px;border:1px solid var(--line)}
+.cbox pre{margin:0;font:12.5px/1.65 inherit;font-family:inherit;white-space:pre-wrap;word-break:break-all;user-select:text;-webkit-user-select:text;background:var(--bg);border-radius:12px;padding:12px 14px}
+.cmsg{margin:0;font-size:12.5px;color:var(--ink2);line-height:1.5}
+.cbtns{display:flex;gap:8px}.cbtns button{flex:1;height:42px;border-radius:999px;border:1px solid var(--line2);background:transparent;color:var(--ink);font-size:13.5px;font-weight:600;cursor:pointer}
+.cclose{position:absolute;top:10px;right:12px;width:32px;height:32px;border:0;border-radius:50%;background:color-mix(in srgb,var(--surface) 80%,transparent);color:var(--ink);font-size:20px;cursor:pointer;z-index:1}
 /* 아래 고정 바 */
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;align-items:center;gap:24px;min-height:var(--barh);padding:12px 28px calc(12px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:saturate(1.6) blur(18px);-webkit-backdrop-filter:saturate(1.6) blur(18px);border-top:1px solid var(--line)}
 .sum{flex:1;min-width:0;font-size:12px;color:var(--ink2);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -210,6 +218,7 @@ button{font-family:inherit;color:inherit}
 <ul class="warn" id="monowarn"></ul></div>
 <p class="note" id="colornote">화면 색은 모니터와 조명에 따라 실제 가죽과 다르게 보일 수 있습니다. 실제 색은 <a href="https://studiogidal.github.io/gidal-colors/" target="_blank" rel="noopener">전체 색상표</a>의 사진을 참고해 주세요.</p>
 </div></main>
+<div class="copydlg" id="copydlg" hidden><div class="cbox" role="dialog" aria-label="조합 복사"><button class="cclose" aria-label="닫기">×</button><img alt="비스듬히 본 내 조합"><pre></pre><p class="cmsg"></p><div class="cbtns"><button class="cimg">사진만 복사</button><button class="ctxt">글만 복사</button></div></div></div>
 <div class="bar"><div class="sum" id="sum"></div><div class="acts"><button class="copy" id="copy">조합 복사</button><a class="talk" href="https://talk.naver.com/W4BP17" target="_blank" rel="noopener">톡톡으로 문의</a></div></div>
 <script type="module">
 import * as THREE from 'three';
@@ -644,8 +653,97 @@ function openPresets(on){pe.hidden=!on;pbtn.setAttribute('aria-expanded',on);if(
 pbtn.onclick=()=>openPresets(pe.hidden);
 document.addEventListener('pointerdown',e=>{if(!pe.hidden&&!e.target.closest('.presetbar'))openPresets(false)});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!pe.hidden)openPresets(false)});
-document.getElementById('copy').onclick=async e=>{const t=`[색 조합 문의] ${summary()} (${MODELS[cur].name})`;
-  try{await navigator.clipboard.writeText(t);e.target.textContent='복사했습니다'}catch{const r=document.createRange();const el=document.getElementById('sum');el.textContent=t;r.selectNodeContents(el);getSelection().removeAllRanges();getSelection().addRange(r);e.target.textContent='선택됨 · 직접 복사하세요'}setTimeout(()=>e.target.textContent='조합 문구 복사',1800)};
+// ── 조합 복사: '비스듬히'에서 본 사진 + 줄 맞춘 커스텀 내용(관리자 화면에 이 글을 붙여 넣으면 그 조합이 그대로 열린다) ──
+const q_=v=>v?`"${v}"`:'없음';
+// 이 글 형식을 바꾸면 아래 loadSpec(관리자 화면에서 읽기)도 같이 고친다
+function specLines(){const L=[['키',MODELS[cur].name]];
+  if(st.two&&hasBand){L.push(['구성','투톤']);
+    L.push(['앞뒤판',`가죽 ${label(st.panel)}${hasLining?` / 안감 ${label(st.lining)}`:''}`]);
+    L.push(['옆면·스트랩',`가죽 ${label(st.band||st.panel)}${hasLining?` / 안감 ${label(st.lband||st.lining)}`:''}`])}
+  else{L.push(['가죽',label(st.all)]);if(hasLining)L.push(['안감',label(st.lining)])}
+  if(hasThread)L.push(['실',label(st.thread)]);
+  L.push(['단면마감',hasBand&&st.eband&&st.eband!==st.edge?`앞뒤판 ${label(st.edge)} / 옆면·스트랩 ${label(st.eband)}`:label(st.edge)]);
+  L.push(['금속',st.metal]);
+  if(hasMono){const a=mt_.value.trim(),b=mt_b.value.trim();
+    if(hasMonoBack){L.push(['앞면 각인',q_(a)]);L.push(['뒷면 각인',q_(b)])}else L.push(['각인',q_(a)]);
+    if(a||(hasMonoBack&&b))L.push(['각인 색',label(st.mono)]);
+    if(monoWarn.length)L.push(['확인','각인 글자 수 확인 필요'])}
+  return L}
+function specText(){return['[studioGIDAL 키케이스 커스텀 내용]',...specLines().map(([k,v])=>`${k}: ${v}`)].join('\n')}
+// '비스듬히' 각도로 한 장 찍는다(지금 보던 각도는 그대로 돌려놓는다). 배경은 페이지 바탕색
+function shotAngle(){const c=renderer.domElement,w=c.width,h=c.height;
+  const p0=cam.position.clone(),t0=ctl.target.clone();
+  cam.position.copy(T).add(new THREE.Vector3(...VIEWS.angle));cam.lookAt(T);cam.updateMatrixWorld();followLights();
+  renderer.render(scene,cam);
+  const bb=new THREE.Box3().setFromObject(flipper).union(new THREE.Box3().setFromObject(ringObj));let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  for(let k=0;k<8;k++){const v=new THREE.Vector3(k&1?bb.max.x:bb.min.x,k&2?bb.max.y:bb.min.y,k&4?bb.max.z:bb.min.z).project(cam);
+    const px=(v.x+1)/2*w,py=(1-v.y)/2*h;x0=Math.min(x0,px);x1=Math.max(x1,px);y0=Math.min(y0,py);y1=Math.max(y1,py)}
+  let cw=(x1-x0)*1.16,ch=(y1-y0)*1.16;if(cw/ch>4/3)ch=cw*3/4;else cw=ch*4/3;cw=Math.min(cw,w);ch=Math.min(ch,h);
+  const cx=Math.min(Math.max((x0+x1)/2,cw/2),w-cw/2),cy=Math.min(Math.max((y0+y1)/2,ch/2),h-ch/2),sc=1200/cw;
+  const out=document.createElement('canvas');out.width=1200;out.height=Math.round(ch*sc);
+  const x=out.getContext('2d');x.fillStyle=getComputedStyle(document.body).getPropertyValue('--bg').trim()||'#f6f5f2';x.fillRect(0,0,out.width,out.height);
+  x.imageSmoothingQuality='high';x.drawImage(c,cx-cw/2,cy-ch/2,cw,ch,0,0,out.width,out.height);
+  cam.position.copy(p0);ctl.target.copy(t0);ctl.update();followLights();renderer.render(scene,cam);
+  return out}
+const esc_=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const cdlg=document.getElementById('copydlg');
+async function copyParts(kind,text,blob,url){
+  const html=`<div><img src="${url}" width="600"><p><b>[studioGIDAL 키케이스 커스텀 내용]</b><br>${specLines().map(([k,v])=>`${esc_(k)}: ${esc_(v)}`).join('<br>')}</p></div>`;
+  const it={};if(kind!=='text')it['image/png']=blob;if(kind!=='image'){it['text/plain']=new Blob([text],{type:'text/plain'});if(kind==='both')it['text/html']=new Blob([html],{type:'text/html'})}
+  try{await navigator.clipboard.write([new ClipboardItem(it)]);return true}
+  catch{if(kind==='image')return false;try{await navigator.clipboard.writeText(text);return kind==='text'?true:'text'}catch{return false}}}
+// 사진 아래에 커스텀 내용 글을 그려 한 장으로(톡톡처럼 사진만 붙는 곳에서도 내용이 같이 가도록)
+function card(ph){const cs=getComputedStyle(document.body),bg=cs.getPropertyValue('--bg').trim()||'#f6f5f2',ink=cs.getPropertyValue('--ink').trim()||'#1a1a1a',ink2=cs.getPropertyValue('--ink2').trim()||'#6e6e73',ln=cs.getPropertyValue('--line').trim()||'#e6e4df';
+  const L=specLines(),W=ph.width,P=72,LH=76,ff='-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif',H=ph.height+P+92+L.length*LH+P-12;
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  x.fillStyle=bg;x.fillRect(0,0,W,H);x.drawImage(ph,0,0);x.fillStyle=ln;x.fillRect(P,ph.height,W-2*P,2);
+  let y=ph.height+P;x.textBaseline='top';x.fillStyle=ink;x.font=`700 50px ${ff}`;x.fillText('studioGIDAL 키케이스 커스텀 내용',P,y);y+=92;
+  const kw=310;for(const[k,v]of L){x.fillStyle=ink2;x.font=`500 42px ${ff}`;x.fillText(k,P,y);
+    x.fillStyle=ink;x.font=`600 42px ${ff}`;let t=String(v);while(x.measureText(t).width>W-2*P-kw&&t.length>1)t=t.slice(0,-2)+'…';x.fillText(t,P+kw,y);y+=LH}
+  return c}
+document.getElementById('copy').onclick=async e=>{
+  const text=specText(),cv_=card(shotAngle()),url=cv_.toDataURL('image/png');
+  const blob=await new Promise(r=>cv_.toBlob(r,'image/png'));
+  cdlg.querySelector('img').src=url;cdlg.querySelector('pre').textContent=text;cdlg.hidden=false;
+  const msg=cdlg.querySelector('.cmsg'),say=t=>msg.textContent=t;
+  const r=await copyParts('both',text,blob,url);
+  say(r===true?'사진과 글을 함께 복사했어요. 톡톡 창에 붙여 넣으세요. 사진만 붙어도 커스텀 내용이 사진 아래에 같이 들어 있어요.':r==='text'?'이 브라우저는 사진을 같이 못 넣어 글만 복사했어요. 사진은 꾹 눌러(또는 오른쪽 클릭) 저장해서 보내 주세요.':'자동 복사가 막혔어요. 사진을 꾹 눌러(또는 오른쪽 클릭) 복사해 주세요. 커스텀 내용이 사진 안에 들어 있어요.');
+  cdlg.querySelector('.cimg').onclick=async()=>say(await copyParts('image',text,blob,url)?'사진만 복사했어요.':'사진 복사가 막혔어요. 사진을 꾹 눌러(또는 오른쪽 클릭) 복사해 주세요.');
+  cdlg.querySelector('.ctxt').onclick=async()=>say(await copyParts('text',text,blob,url)?'커스텀 내용 글만 복사했어요.':'자동 복사가 막혔어요. 위 글을 길게 눌러 복사해 주세요.')};
+cdlg.querySelector('.cclose').onclick=()=>cdlg.hidden=true;
+cdlg.addEventListener('pointerdown',e=>{if(e.target===cdlg)cdlg.hidden=true});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!cdlg.hidden)cdlg.hidden=true});
+// 고객이 보낸 커스텀 내용 글로 조합 다시 열기(맥 '색상 관리' 화면의 '고객 커스텀 내용 붙여넣기'가 쓴다). 돌려주는 값: 지금 색상표에 없어 바뀐 색 목록
+// 예전 '조합 복사' 한 줄 문구([색 조합 문의] … (키 이름))를 지금 줄 형식으로 바꾼다. 이미 공개 페이지에서 고객이 보낸 문구도 열 수 있게
+function oldSpec(t){t=String(t||'').trim();if(!/^\[색 조합 문의\]/.test(t))return t;
+  const mm=/\(([^()]+)\)\s*$/.exec(t),L=[`키: ${mm?mm[1]:''}`];
+  t=t.replace(/^\[색 조합 문의\]\s*/,'').replace(/\s*\([^()]+\)\s*$/,'').replace(/\s*\[수량 확인 필요\]/g,'');
+  for(let p of t.split(/\s+·\s+/)){p=p.trim();let m;
+    if(m=/^\[투톤\]\s*앞뒤판 가죽 (.+?)(?:·안감 (.+?))?\s*\/\s*옆면·체결 스트랩 가죽 (.+?)(?:·안감 (.+))?$/.exec(p)){
+      L.push('구성: 투톤',`앞뒤판: 가죽 ${m[1]}${m[2]?` / 안감 ${m[2]}`:''}`,`옆면·스트랩: 가죽 ${m[3]}${m[4]?` / 안감 ${m[4]}`:''}`)}
+    else if(m=/^앞면 각인 (.*?)\s*\/\s*뒷면 각인 (.*)$/.exec(p))L.push(`앞면 각인: ${m[1]}`,`뒷면 각인: ${m[2]}`);
+    else if(m=/^(가죽|안감|실|단면마감|금속|각인 색|각인) (.+)$/.exec(p))L.push(`${m[1]}: ${m[2]}`)}
+  return L.join('\n')}
+async function loadSpec(text){text=oldSpec(text);
+  const g={};for(const ln of String(text||'').split(/\r?\n/)){const m=/^\s*([^:：]+?)\s*[:：]\s*(.*?)\s*$/.exec(ln);if(m&&!(m[1]in g))g[m[1]]=m[2]}
+  if(!g['키'])throw new Error("'키: …' 줄을 찾지 못했어요. 고객이 보낸 글을 통째로 붙여 넣어 주세요.");
+  const i=MODELS.findIndex(x=>x.name===g['키']||x.name.replace(/ 스마트키$/,'')===g['키']);if(i<0)throw new Error(`이 페이지에 없는 키예요: ${g['키']}`);
+  const col=v=>{v=(v||'').trim();const h=/^직접 고른 색 (#[0-9A-Fa-f]{6})$/.exec(v);return h?h[1].toLowerCase():v};
+  const two=(v,a,b)=>{const m=new RegExp(`${a}\\s*(.+?)\\s*(?:/\\s*${b}\\s*(.+))?$`).exec(v||'');return m?[col(m[1]),m[2]?col(m[2]):null]:[null,null]};
+  const unq=v=>!v||v==='없음'?'':v.replace(/^["“”']|["“”']$/g,'');
+  const o={two:g['구성']==='투톤'};
+  if(o.two){[o.panel,o.lining]=two(g['앞뒤판'],'가죽','안감');[o.band,o.lband]=two(g['옆면·스트랩'],'가죽','안감');o.all=o.panel}
+  else{o.all=o.panel=col(g['가죽']);o.band=null;o.lband=null;if(g['안감'])o.lining=col(g['안감'])}
+  if(g['실'])o.thread=col(g['실']);
+  const ed=g['단면마감']||'';if(/^앞뒤판 /.test(ed)){[o.edge,o.eband]=two(ed,'앞뒤판','옆면·스트랩')}else if(ed){o.edge=col(ed);o.eband=null}
+  if(g['금속'])o.metal=g['금속'];if(g['각인 색'])o.mono=col(g['각인 색']);
+  for(const k in o)if(o[k]==null&&!['band','lband','eband'].includes(k))delete o[k];
+  if(i!==cur||!loaded[i]){show(i);for(let n=0;!loaded[i]&&n<300;n++)await new Promise(r=>setTimeout(r,100))}
+  if(!loaded[i])throw new Error('키 모양을 불러오지 못했어요. 다시 해 주세요.');
+  Object.assign(st,o);fixSt();const gone=Object.keys(o).filter(k=>o[k]&&o[k]!==st[k]).map(k=>`${o[k]} → ${st[k]??'같게'}`);
+  mt_.value=unq(g['앞면 각인']??g['각인']);mt_b.value=unq(g['뒷면 각인']);setTwo(o.two);cleanMono();
+  if(flipped)flipbtn.click();view('angle');return gone}
+window.GIDAL.loadSpec=loadSpec;window.GIDAL.specText=()=>specText();
 
 // ── 부위 카드: 무대 한쪽 목록에서 부위를 고르면 그 부위 색이 아래에 나온다 ──────────
 // 목록(또는 모델 부위)에 마우스를 올리면 모델에서 그 부위가 밝게 빛난다
