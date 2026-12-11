@@ -2,11 +2,19 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>studioGIDAL 키케이스 컨피규레이터</title>
 <meta name="description" content="studioGIDAL 염소가죽 스마트키 케이스 — 가죽·실·단면·금속·각인을 골라 3D로 미리 봅니다">
-<script>if(location.hostname!=='localhost'&&location.hostname!=='127.0.0.1'&&location.protocol!=='file:'){
-  var _gs=document.createElement('script');_gs.async=true;_gs.src='https://www.googletagmanager.com/gtag/js?id=G-VJ5RDDN009';document.head.appendChild(_gs);
-  window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}window.gtag=gtag;
-  gtag('js',new Date());gtag('config','G-VJ5RDDN009');
-}</script>
+<script>(function(){
+  try{
+    var q=new URLSearchParams(location.search);
+    if(q.get('notrack')==='1'){localStorage.setItem('gidal.notrack','1');window.__notrackMsg='이 기기는 앞으로 방문자 집계에서 제외돼요.';history.replaceState(null,'',location.pathname);}
+    else if(q.get('notrack')==='0'){localStorage.removeItem('gidal.notrack');window.__notrackMsg='이 기기 방문자 집계를 다시 켰어요.';history.replaceState(null,'',location.pathname);}
+    if(localStorage.getItem('gidal.notrack')==='1')return;
+  }catch(e){}
+  if(location.hostname!=='localhost'&&location.hostname!=='127.0.0.1'&&location.protocol!=='file:'){
+    var _gs=document.createElement('script');_gs.async=true;_gs.src='https://www.googletagmanager.com/gtag/js?id=G-VJ5RDDN009';document.head.appendChild(_gs);
+    window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}window.gtag=gtag;
+    gtag('js',new Date());gtag('config','G-VJ5RDDN009');
+  }
+})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,400;0,500;1,500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -1006,6 +1014,7 @@ function initFromQuery(){
 const initIdx=initFromQuery();
 show(initIdx);view('angle');apply();
 document.querySelector('.talk')?.addEventListener('click',()=>track('click_talk',{model_name:MODELS[cur].name.replace(/ 스마트키$/,'')}));
+if(window.__notrackMsg)toast(window.__notrackMsg);
 renderer.setAnimationLoop(()=>{ctl.update();followLights();hangRing();ground.visible=cam.position.y>0;
   if(frame++%4===0&&overCanvas){pick();if(lastXY)hovPick=idAt(...lastXY)}drawTags();renderer.render(scene,cam)});
 </script></body></html>
