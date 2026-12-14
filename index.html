@@ -495,7 +495,8 @@ function show(i){
     document.getElementById('monotext_b').placeholder='뒷면 각인 (예: 010-1234-5678 / 123가 4567)';
     document.getElementById('eyebrow_sub').textContent=(!hasLining&&!hasThread)?'Leather Name Tag':'Leather Key Case';
     if(tagsReady){twoRow.hidden=!hasBand;if(!hasBand&&st.two)st.two=false}
-    drawMono();
+    if(typeof buildPresets==='function')buildPresets();
+    if(typeof cleanMono==='function')cleanMono();else drawMono();
     const ty=T.y;place();cam.position.y+=T.y-ty;ctl.target.copy(T);ctl.update();swing(.9);apply();if(!pe.hidden)renderPresetThumbs()};  // 띄운 높이만큼 카메라도 같이
   if(loaded[i])return put(loaded[i]);
   _u(m.g,m.s).then(buf=>new GLTFLoader().parse(buf,'',g=>{
@@ -564,7 +565,7 @@ const summary=()=>{const parts=[];
   if(st.two&&hasBand)parts.push(`[투톤] 앞뒤판 가죽 ${label(st.panel)}${hasLining?`·안감 ${label(st.lining)}`:''} / 옆면·체결 스트랩 가죽 ${label(st.band||st.panel)}${hasLining?`·안감 ${label(st.lband||st.lining)}`:''}`);
   else parts.push(`가죽 ${label(st.all)}${hasLining?` · 안감 ${label(st.lining)}`:''}`);
   if(hasThread)parts.push(`실 ${label(st.thread)}`);
-  parts.push(hasBand?`단면마감 앞뒤판 ${label(st.edge)} / 옆면·스트랩 ${label(st.eband||st.edge)}`:`단면마감 ${label(st.edge)}`);
+  parts.push(hasBand&&(st.two||(st.eband&&st.eband!==st.edge))?`단면마감 앞뒤판 ${label(st.edge)} / 옆면·스트랩 ${label(st.eband||st.edge)}`:`단면마감 ${label(st.edge)}`);
   parts.push(`금속 ${st.metal}`);
   if(hasMono&&hasMonoBack)parts.push(`앞면 각인 ${document.getElementById('monotext').value||'없음'} / 뒷면 각인 ${document.getElementById('monotext_b').value||'없음'} · 각인 색 ${label(st.mono)}${monoWarn.length?' [수량 확인 필요]':''}`);
   else if(hasMono)parts.push(`각인 ${document.getElementById('monotext').value||'없음'} · 각인 색 ${label(st.mono)}${monoWarn.length?' [수량 확인 필요]':''}`);
@@ -698,7 +699,7 @@ const isTwo=p=>!!(p.band||p.lband);  // 옆면·스트랩 가죽이나 안감이
 function applyPreset(p){const{keys,...c}=p;Object.assign(st,{band:null,lband:null,eband:null},c);fixSt();setTwo(isTwo(p))}
 // keys = 이 조합을 보여 줄 키 종류(없으면 모든 키). 스마트스토어 실제 판매 조합은 그 키에만(사용자 요청)
 const keyName=()=>MODELS[cur].name.replace(/ 스마트키$/,'');
-const presetsHere=()=>{const own=PRESETS.filter(([,p])=>p.keys&&p.keys.includes(keyName()));return own.length?own:PRESETS.filter(([,p])=>!p.keys||!p.keys.length)};  // 그 키 전용 조합(스토어 실제 판매 색)이 있으면 그것만
+const presetsHere=()=>{const own=PRESETS.filter(([,p])=>p.keys&&p.keys.includes(keyName())),list=own.length?own:PRESETS.filter(([,p])=>!p.keys||!p.keys.length);return hasBand?list:list.filter(([,p])=>!isTwo(p))};  // 그 키 전용 조합(스토어 실제 판매 색)이 있으면 그것만
 function presetKey(p){const band=p.band||p.panel,lband=p.lband||p.lining,eband=p.eband||p.edge,mt=METAL.find(x=>x[0]===p.metal)||METAL[1];
   return [cur,hex(LEATHER,p.panel),hex(LEATHER,band),hex(LINING,p.lining),hex(LINING,lband),hex(THREAD,p.thread),hex(EDGE,p.edge),hex(EDGE,eband),mt[1],mt[2]].join('|')}
 const thumbCache=new Map(),thumbCam=new THREE.PerspectiveCamera(28,1,1,5000);
@@ -900,7 +901,7 @@ let hovTag=-1,hovPick=-1,sel=-1;
 const twoRow=document.createElement('div');twoRow.className='tworow';
 twoRow.innerHTML='<span>투톤으로 만들기<small>앞뒤판과 옆면·체결 스트랩 색을 따로</small></span><button class="switch" role="switch" aria-label="투톤으로 만들기"></button>';
 dtabs.before(twoRow);const twoBtn=twoRow.querySelector('.switch');
-function setTwo(on){if(!on)st.all=st.panel;
+function setTwo(on){on=!!(on&&hasBand);if(!on)st.all=st.panel;
   st.two=on;closePart();for(const q of pickOf.values())q.dispose();pickOf.clear();apply()}
 twoBtn.onclick=()=>setTwo(!st.two);
 PARTS.forEach((p,i)=>{const b=document.createElement('button');b.className='dtab';b.setAttribute('role','tab');p.el=b;dtabs.append(b);
