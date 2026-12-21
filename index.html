@@ -217,6 +217,7 @@ button{font-family:inherit;color:inherit}
 .cbox pre{margin:0;font:12.5px/1.65 inherit;font-family:inherit;white-space:pre-wrap;word-break:break-all;user-select:text;-webkit-user-select:text;background:var(--bg);border-radius:12px;padding:12px 14px}
 .cmsg{margin:0;font-size:13px;color:var(--ink2);line-height:1.55}.cmsg b{color:var(--ink)}
 .ctit{margin:0 36px 0 2px;font-size:16px;font-weight:700}
+.cnoedit{display:block;margin-top:10px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,#ffd60a 14%,transparent);border:1px solid color-mix(in srgb,#ffd60a 55%,transparent);color:var(--ink);font-size:13px;line-height:1.55}.cnoedit b{color:#ffd60a}
 .cwarn{margin:0;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,#ffd60a 14%,transparent);border:1px solid color-mix(in srgb,#ffd60a 55%,transparent);color:var(--ink);font-size:13.5px;line-height:1.55}.cwarn b{color:#ffd60a}.cwarn small{color:var(--ink2);font-size:12px}
 .cbtns{flex-wrap:wrap}.cbtns .cask{flex:1 1 100%;height:44px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer}.cbtns .cask:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--talk)}
 .cbtns .cdown{background:transparent!important;color:var(--ink)!important;border:1px solid var(--line2)!important}
@@ -448,6 +449,7 @@ const loaded={},loadedRing={};let cur=0,flipped=false,hasMono=false,hasMonoBack=
 const T=new THREE.Vector3(0,10,0);
 function place(){  // 뒤집기 반영 후 가운데로, 바닥(y=0)에 놓는다. 키링은 밑면 아래로 내려가지 않게 따로 막는다
   model.position.set(0,0,0);flipper.rotation.x=flipped?Math.PI:0;
+  model.rotation.y=MODELS[cur]&&MODELS[cur].name==='네임택'?Math.PI:0;  // 네임택은 각인이 실제처럼 180도 돌아가 있어 정면에서 거꾸로 보인다 → 물건째 돌려 글자가 바로 보이게(사용자 요청 2026-12-21)
   model.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(model);
   lift=0;
   model.position.y+=lift-b.min.y;model.position.x-=(b.min.x+b.max.x)/2;model.position.z-=(b.min.z+b.max.z)/2;
@@ -891,7 +893,7 @@ document.getElementById('copy').onclick=async()=>{
   const text=specText();cq('pre').textContent=text;cq('.cgo').href=talkUrl();
   openDlg('talk','조합을 복사했어요');
   const ok=await copyText(text);
-  csay(ok?'<b>톡톡 창이 열리면 입력칸을 꾹 눌러 붙여넣기</b> 해서 보내 주세요. 이 글만 있으면 어떤 조합인지 바로 알 수 있어요.':'자동 복사가 막혔어요. 위 글을 길게 눌러 복사한 뒤 톡톡에 붙여 넣어 주세요.');
+  csay((ok?'<b>톡톡 창이 열리면 입력칸을 꾹 눌러 붙여넣기</b> 해서 보내 주세요.':'자동 복사가 막혔어요. 위 글을 길게 눌러 복사한 뒤 톡톡에 붙여 넣어 주세요.')+'<span class="cnoedit">⚠️ 복사된 글은 <b>고치지 말고 그대로</b> 보내 주세요. 바꾸고 싶은 점이나 궁금한 점은 이 글을 먼저 보낸 뒤 <b>다음 메시지로 따로</b> 보내 주세요.</span>');
   cq('.cagain').onclick=async()=>csay(await copyText(text)?'다시 복사했어요. 톡톡 입력칸에 붙여 넣어 주세요.':'자동 복사가 막혔어요. 위 글을 길게 눌러 복사해 주세요.');
   cq('.cgo').onclick=()=>track('click_talk',{model_name:MODELS[cur].name.replace(/ 스마트키$/,'')})};
 // 사진 저장: '비스듬히' 사진 + 아래 커스텀 내용 글을 한 장으로 내려받기
